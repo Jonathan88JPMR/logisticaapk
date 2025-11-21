@@ -8,8 +8,8 @@ android {
 
     defaultConfig {
         applicationId "com.example.transporteapk"
-        minSdk 30
-        targetSdk 36
+        minSdk 26
+        targetSdk 34
         versionCode 1
         versionName "1.0"
 
@@ -22,9 +22,16 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "TransporteAPK.apk"
+        }
     }
 }
 
