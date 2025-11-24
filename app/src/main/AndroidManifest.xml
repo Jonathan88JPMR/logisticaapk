@@ -52,8 +52,15 @@
         <!-- ✅ ScannerActivity agregada -->
         <activity
             android:name=".ScannerActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="Scanner" />
+        <activity
+            android:name=".ScannerActivityAuto"
+            android:exported="false"
+            android:label="ScannerAuto"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:excludeFromRecents="true" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

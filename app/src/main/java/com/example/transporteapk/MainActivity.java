@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private PermissionRequest permissionRequest;
     private CamaraBridge camaraBridge;
+    private CamaraBridgeAuto camaraBridgeAuto;
 
     @SuppressLint("JavascriptInterface")
     @Override
@@ -36,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         camaraBridge = new CamaraBridge(this);
+
+        camaraBridgeAuto = new CamaraBridgeAuto(this);
 
         webView = new WebView(this);
         setContentView(webView);
@@ -67,6 +70,8 @@ public class MainActivity extends AppCompatActivity {
 
         // 🔹 Registrar el puente JS con la instancia ya inicializada
         webView.addJavascriptInterface(camaraBridge, "CamaraBridge");
+        webView.addJavascriptInterface(camaraBridgeAuto, "CamaraBridgeAuto");
+
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -90,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
 
         // 🔹 Pasar referencia al ScannerActivity para devolver resultados
         ScannerActivity.webViewRef = webView;
+        ScannerActivityAuto.webViewRef = webView;
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
