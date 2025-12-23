@@ -1,15 +1,24 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
+# ===== ANDROID =====
+*.apk
+*.aab
 /build
+/.gradle
+/local.properties
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# ===== ANDROID STUDIO / INTELLIJ =====
+.idea/
+*.iml
+
+# ===== NODE / ANGULAR =====
+node_modules/
+dist/
+
+# ===== LOGS =====
+*.log
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
