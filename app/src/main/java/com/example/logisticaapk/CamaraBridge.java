@@ -1,21 +1,21 @@
-package com.example.transporteapk;
+package com.example.logisticaapk;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.webkit.JavascriptInterface;
 import androidx.camera.core.Camera;
 
-public class CamaraBridgeAuto {
+public class CamaraBridge {
     private Activity activity;
-    private static Camera camera;
+    private static Camera camera; // Cámara global para controlar torch
 
-    public CamaraBridgeAuto(Activity activity) {
+    public CamaraBridge(Activity activity) {
         this.activity = activity;
     }
 
     @JavascriptInterface
-    public void leerDnisAuto() {
-        Intent intent = new Intent(activity, ScannerActivityAuto.class);
+    public void abrirCamara() {
+        Intent intent = new Intent(activity, ScannerActivity.class);
         activity.startActivity(intent);
     }
 

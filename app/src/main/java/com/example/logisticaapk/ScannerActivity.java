@@ -1,20 +1,23 @@
-package com.example.transporteapk;
+package com.example.logisticaapk;
 
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.ToneGenerator;
 import android.os.Bundle;
+import android.util.Base64;
 import android.util.Log;
 import android.webkit.WebView;
 import android.widget.Button;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
-import androidx.camera.core.ImageAnalysis;
-import androidx.camera.core.ImageProxy;
+import androidx.camera.core.CameraState;
+import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
@@ -22,18 +25,15 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.mlkit.vision.barcode.common.Barcode;
-import com.google.mlkit.vision.barcode.BarcodeScanning;
-import com.google.mlkit.vision.common.InputImage;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import android.media.AudioManager;
-import android.media.ToneGenerator;
 
 public class ScannerActivity extends AppCompatActivity {
     private PreviewView previewView;
@@ -42,10 +42,11 @@ public class ScannerActivity extends AppCompatActivity {
     public static WebView webViewRef; // referencia al WebView principal
     private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private ToneGenerator toneGenerator;
-    private TextView tvContador, tvUltimoCodigo;
+    private Button BtnFoto;
     private int contador = 0;
     private final Set<String> codigosEscaneados = new HashSet<>();
     private boolean linternaEncendida = false;
+    private ImageCapture imageCapture;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,18 +55,14 @@ public class ScannerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_scanner);
 
         previewView = findViewById(R.id.previewView);
-        tvContador = findViewById(R.id.tvContador);
-        tvUltimoCodigo = findViewById(R.id.tvUltimoCodigo);
         cameraExecutor = Executors.newSingleThreadExecutor();
 
         // 🔹 Botón para cerrar la cámara
         Button btnCerrar = findViewById(R.id.btnCerrar);
-        btnCerrar.setOnClickListener(v -> {
-            if (cameraExecutor != null && !cameraExecutor.isShutdown()) {
-                cameraExecutor.shutdown();
-            }
-            finish(); // Vuelve al WebView
-        });
+        btnCerrar.setOnClickListener(v -> cerrarScanner());
+
+        BtnFoto = findViewById(R.id.btnFoto);
+        BtnFoto.setOnClickListener(v -> tomarFoto(BtnFoto));
 
         // 🔹 Botón para encender/apagar linterna
         Button btnLinterna = findViewById(R.id.btnLinterna);
@@ -94,6 +91,70 @@ public class ScannerActivity extends AppCompatActivity {
         }
     }
 
+    private void tomarFoto(Button btnFoto){
+        if (camera == null || imageCapture == null) {
+            Log.e("Camara", "No se puede tomar foto porque camera o imageCapture es null.");
+            return;
+        }
+
+        CameraState cameraState = camera.getCameraInfo().getCameraState().getValue();
+        if (cameraState == null || cameraState.getType() != CameraState.Type.OPEN) {
+            Log.e("Camara", "La cámara no está lista.");
+            return;
+        }
+
+        File archivo = new File(
+                getExternalFilesDir(null),
+                "foto_" + System.currentTimeMillis() + ".jpg"
+        );
+
+        ImageCapture.OutputFileOptions opciones =
+                new ImageCapture.OutputFileOptions.Builder(archivo).build();
+
+        imageCapture.takePicture(
+                opciones,
+                ContextCompat.getMainExecutor(this),
+                new ImageCapture.OnImageSavedCallback() {
+                    @Override
+                    public void onImageSaved(@NonNull ImageCapture.OutputFileResults outputFileResults) {
+                        Log.d("Camara", "Foto guardada en: " + archivo.getAbsolutePath());
+                        Toast.makeText(ScannerActivity.this, "¡Foto tomada!", Toast.LENGTH_SHORT).show();
+
+                        // 🚀 1. Leer foto a Bitmap
+                        Bitmap bitmap = BitmapFactory.decodeFile(archivo.getAbsolutePath());
+
+                        // 🚀 2. Convertir a Base64
+                        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream);
+                        String base64 = Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP);
+
+                        // 🚀 3. Enviar al WebView
+                        if (webViewRef != null) {
+                            runOnUiThread(() -> {
+                                webViewRef.evaluateJavascript(
+                                        "window.onPhoto && window.onPhoto('data:image/jpeg;base64," + base64 + "')",
+                                        null
+                                );
+                            });
+                        }
+                        cerrarScanner();
+                    }
+
+                    @Override
+                    public void onError(@NonNull ImageCaptureException exc) {
+                        Log.e("Camara", "Error al tomar foto: " + exc.getMessage());
+                    }
+                }
+        );
+    }
+
+    private void cerrarScanner() {
+        if (cameraExecutor != null && !cameraExecutor.isShutdown()) {
+            cameraExecutor.shutdown();
+        }
+        finish(); // solo cierra la actividad, no la app
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
@@ -113,25 +174,30 @@ public class ScannerActivity extends AppCompatActivity {
             try {
                 ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
 
+                // PREVIEW
                 Preview preview = new Preview.Builder().build();
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
 
-                ImageAnalysis imageAnalysis =
-                        new ImageAnalysis.Builder()
-                                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                                .build();
+                // CAPTURA DE FOTO
+                imageCapture = new ImageCapture.Builder()
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .build();
 
-                imageAnalysis.setAnalyzer(cameraExecutor, this::processImageProxy);
-
+                // SELECTOR DE CÁMARA TRASERA
                 CameraSelector cameraSelector = new CameraSelector.Builder()
                         .requireLensFacing(CameraSelector.LENS_FACING_BACK)
                         .build();
 
+                // IMPORTANTE: BIND DE LA CÁMARA
                 cameraProvider.unbindAll();
                 camera = cameraProvider.bindToLifecycle(
-                        this, cameraSelector, preview, imageAnalysis);
+                        this,
+                        cameraSelector,
+                        preview,
+                        imageCapture
+                );
 
-                // Guardamos referencia en el bridge para controlar torch
+                // Pasar instancia al bridge (si la usas)
                 CamaraBridge.setCamera(camera);
 
             } catch (ExecutionException | InterruptedException e) {
@@ -140,53 +206,6 @@ public class ScannerActivity extends AppCompatActivity {
         }, ContextCompat.getMainExecutor(this));
     }
 
-    private void processImageProxy(ImageProxy image) {
-        @SuppressWarnings("UnsafeOptInUsageError")
-        InputImage inputImage = InputImage.fromMediaImage(
-                image.getImage(), image.getImageInfo().getRotationDegrees());
-
-        BarcodeScanning.getClient().process(inputImage)
-                .addOnSuccessListener(this::handleBarcodes)
-                .addOnCompleteListener(task -> image.close());
-    }
-
-    private void handleBarcodes(List<Barcode> barcodes) {
-        for (Barcode barcode : barcodes) {
-            String valor = barcode.getRawValue();
-            if (valor != null) {
-                procesarCodigo(valor);
-            }
-        }
-    }
-
-    // 🔹 Procesa un código y evita duplicados
-    private void procesarCodigo(String codigo) {
-        if (codigosEscaneados.contains(codigo)) {
-            Log.d("ScannerActivity", "⚠️ Código ya escaneado, ignorado: " + codigo);
-            return;
-        }
-
-        // Guardar como nuevo
-        codigosEscaneados.add(codigo);
-        contador++;
-
-        runOnUiThread(() -> {
-            tvUltimoCodigo.setText("Último QR: " + codigo);
-            tvContador.setText("Contador: " + contador);
-            Toast.makeText(this, "QR leído: " + codigo, Toast.LENGTH_SHORT).show();
-            if (toneGenerator != null) {
-                toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, 150);
-            }
-        });
-
-        Log.d("ScannerActivity", "Nuevo código leído: " + codigo);
-
-        // 🔹 Enviar al WebView si existe
-        if (webViewRef != null) {
-            runOnUiThread(() -> webViewRef.evaluateJavascript(
-                    "window.onDniLeido && window.onDniLeido(\"" + codigo + "\")", null));
-        }
-    }
 
     @Override
     protected void onDestroy() {

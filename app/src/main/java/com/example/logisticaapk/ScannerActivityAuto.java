@@ -1,4 +1,4 @@
-package com.example.transporteapk;
+package com.example.logisticaapk;
 
 import android.content.pm.PackageManager;
 import android.media.ToneGenerator;
@@ -31,7 +31,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import android.media.AudioManager;
-import android.media.ToneGenerator;
 
 public class ScannerActivityAuto extends AppCompatActivity {
 

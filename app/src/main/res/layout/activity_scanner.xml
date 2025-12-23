@@ -7,65 +7,47 @@
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent" >
+    </androidx.camera.view.PreviewView>
 
     <!-- Overlay superior (semi-transparente para legibilidad) -->
     <LinearLayout
         android:id="@+id/overlayTop"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
+        android:layout_height="70dp"
         android:layout_gravity="top"
-        android:background="#80000000"> <!-- negro semi-transparente -->
-
-        <TextView
-            android:id="@+id/tvContador"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Contador: 0"
-            android:textSize="18sp"
-            android:textStyle="bold"
+        android:background="#80000000"
+        android:orientation="vertical"
+        android:padding="12dp">
+        <Button
+            android:id="@+id/btnCerrar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:backgroundTint="@android:color/holo_red_dark"
+            android:text="✖"
             android:textColor="@android:color/white"
-            android:shadowColor="#AA000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="2"/>
-
-        <TextView
-            android:id="@+id/tvUltimoCodigo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Último QR: ---"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginTop="6dp"
-            android:textColor="@android:color/white"
-            android:shadowColor="#AA000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="2"/>
+            android:textSize="18sp" />
 
     </LinearLayout>
 
     <!-- Botón cerrar (arriba derecha) -->
-    <Button
-        android:id="@+id/btnCerrar"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:text="✖"
-        android:textColor="@android:color/white"
-        android:textSize="18sp"
-        android:layout_gravity="top|end"
-        android:layout_margin="12dp"
-        android:backgroundTint="@android:color/holo_red_dark"/>
 
     <!-- Marco guía del scanner (centro) con esquinas verdes -->
     <FrameLayout
         android:id="@+id/scanner_frame"
         android:layout_width="260dp"
-        android:layout_height="160dp"
+        android:layout_height="250dp"
         android:layout_gravity="center">
+        <Button
+            android:id="@+id/btnFoto"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_gravity="center_horizontal|bottom"
+            android:backgroundTint="#39f"
+            android:text="Tomar foto"
+            android:textColor="#fff"
+            />
 
         <!-- esquinas (líneas) -->
         <View
@@ -94,22 +76,26 @@
             android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="bottom|start"
+            android:layout_marginBottom="58dp"
             android:background="@android:color/white"/>
         <View
             android:layout_width="4dp"
             android:layout_height="40dp"
             android:layout_gravity="bottom|start"
+            android:layout_marginBottom="58dp"
             android:background="@android:color/white"/>
 
         <View
             android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="bottom|end"
+            android:layout_marginBottom="58dp"
             android:background="@android:color/white"/>
         <View
             android:layout_width="4dp"
             android:layout_height="40dp"
             android:layout_gravity="bottom|end"
+            android:layout_marginBottom="58dp"
             android:background="@android:color/white"/>
 
     </FrameLayout>

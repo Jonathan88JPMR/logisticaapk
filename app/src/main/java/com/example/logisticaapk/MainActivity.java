@@ -1,4 +1,4 @@
-package com.example.transporteapk;
+package com.example.logisticaapk;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -47,6 +47,10 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setJavaScriptEnabled(true);
         webSettings.setDomStorageEnabled(true);
         webSettings.setMediaPlaybackRequiresUserGesture(false);
+        webSettings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
+        webView.clearHistory();
+        webView.clearFormData();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
@@ -91,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // 🔹 Cargar tu página web
-        webView.loadUrl("https://qastransporte.agroapps.net:7504/");
+        webView.loadUrl("https://logistica.agroapps.net:7019/");
 
         // 🔹 Pasar referencia al ScannerActivity para devolver resultados
         ScannerActivity.webViewRef = webView;

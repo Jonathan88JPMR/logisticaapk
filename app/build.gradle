@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.example.transporteapk'
+    namespace 'com.example.logisticaapk'
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.example.transporteapk"
+        applicationId "com.example.logisticaapk"
         minSdk 26
         targetSdk 34
         versionCode 1
@@ -30,7 +30,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "TransporteAPK.apk"
+            outputFileName = "LogisticaAPK.apk"
         }
     }
 }
